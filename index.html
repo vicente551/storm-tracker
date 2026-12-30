@@ -10,7 +10,7 @@ h1{font-size:1.3rem;margin:0;border-left:6px solid #e5383b;padding-left:10px}h2{
 .c{background:#141a21;border-top:2px solid #4ea8ff;padding:10px}.c b{display:block;font-size:1.8rem}
 select,input,button{background:#141a21;color:#eef3f8;border:1px solid #34414f;padding:7px;font:inherit;margin:3px 0;max-width:100%}
 .s{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:7px;border-bottom:1px solid #2a3440;text-align:right}td:first-child,th:first-child{text-align:left}
-#gw,#gr,#gw2{width:100%;background:#141a21}svg text{fill:#9fb0c0;font-size:11px}small,.m{color:#9fb0c0}
+#gw,#gr,#gw2,#gt,#gpr,#gh,#gc{width:100%;background:#141a21}svg text{fill:#9fb0c0;font-size:11px}small,.m{color:#9fb0c0}
 #leg span{display:inline-block;padding:2px 6px;color:#000;font-size:12px}a{color:#4ea8ff}
 #ban{padding:10px;margin-bottom:10px;border:1px solid #34414f}#amap{height:45vh}#map.big{position:fixed;inset:0;height:100%;z-index:2500}#full.big{position:fixed;top:10px;right:10px;z-index:2600}.al{border-left:8px solid;background:#141a21;padding:8px;margin:6px 0}
 /* visual compacto */
@@ -55,6 +55,7 @@ h2,a{color:var(--ac)}.c{border-top-color:var(--ac)}td,th{border-bottom-color:var
 dialog{background:var(--card);color:var(--tx);border:0;border-radius:16px;width:min(90vw,380px)}
 textarea{width:100%;box-sizing:border-box;background:var(--ctl);color:var(--tx);border:0;border-radius:14px;padding:10px;font:inherit}
 .log{background:var(--card);border-radius:12px;padding:10px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.log img{width:100%;border-radius:8px}
+#gt,#gpr,#gh,#gc{background:var(--card)}
 </style></head><body><main><div id="top"><span id="who"></span><img id="av" class="av" alt="" hidden><button id="opt">⚙ Opções</button></div>
 <dialog id="dlg"><h2>Opções</h2><p><input id="nome" placeholder="Seu nome" maxlength="30"></p>
 <p>Foto de perfil<br><input type="file" id="foto" accept="image/*"></p>
@@ -67,7 +68,7 @@ textarea{width:100%;box-sizing:border-box;background:var(--ctl);color:var(--tx);
 <section><button id="loc">Usar minha localização</button><div class="g" id="hi"></div><h2>Painel</h2><div class="g" id="cards"></div>
 <small>Valores de modelo (Open-Meteo) para o local escolhido, não de estação física.</small>
 
-<details><summary>MEU ANEMÔMETRO (futuro, opcional)</summary>
+<h2>Qualidade dos dados</h2><div id="qa"></div><details><summary>MEU ANEMÔMETRO (futuro, opcional)</summary>
 <input id="url" placeholder="https://SEU-PROJETO.firebaseio.com" size="34"> <input id="sid" value="meu-anemometro" aria-label="Identificação"> <button id="save">Conectar</button>
 <p id="es">Aguardando conexão</p><div class="g" id="ec"></div>
 
@@ -76,24 +77,24 @@ textarea{width:100%;box-sizing:border-box;background:var(--ctl);color:var(--tx);
 <div id="leg" class="m">Carregando escala dBZ…</div>
 <small>Radar: <a href="https://www.rainviewer.com/">Weather data by RainViewer</a>. Núcleos de tempestade: áreas de cerca de 45 dBZ ou mais (leitura visual). Toque no mapa para ler o dBZ do ponto.</small>
 
-</section><section hidden><h2>Vento</h2><div class="g" id="vc"></div><p>Vento (azul) e rajada (vermelho), km/h</p><svg id="gw" viewBox="0 0 600 200"></svg><h2>Cidades agora</h2><div class="s"><table><thead><tr><th>Cidade</th><th>Vento</th><th>Rajada</th><th>Direção</th></tr></thead><tbody id="vt"></tbody></table></div></section><section hidden><h2>Histórico</h2>
+</section><section hidden><h2>Vento</h2><div class="g" id="vc"></div><p>Vento (azul) e rajada (vermelho), km/h</p><svg id="gw" viewBox="0 0 600 200"></svg><h2>Cidades agora</h2><div class="s"><table><thead><tr><th>Cidade</th><th>Vento</th><th>Rajada</th><th>Direção</th></tr></thead><tbody id="vt"></tbody></table></div></section><section hidden><h2>Histórico</h2><select id="per" aria-label="Período"><option value="1">24 horas</option><option value="7">7 dias</option><option value="30">30 dias</option><option value="c">Personalizado</option></select> <span id="hx" hidden>de <input type="date" id="de"> até <input type="date" id="ate"></span><p class="m" id="hs"></p>
 <select id="src"><option value="m">Local escolhido (modelo)</option><option value="e">Minha estação</option></select>
-<input type="date" id="date" aria-label="Dia"> <span class="m">vazio = últimas 24 h</span>
-<div id="rec" class="g"></div><p>Vento (azul) e rajada (vermelho), km/h</p><svg id="gw2" viewBox="0 0 600 200"></svg><p>Chuva, mm</p><svg id="gr" viewBox="0 0 600 200"></svg>
+<input type="date" id="date" hidden> 
+<div id="rec" class="g"></div><p>Vento (azul) e rajada (vermelho), km/h</p><svg id="gw2" viewBox="0 0 600 200"></svg><p>Chuva, mm</p><svg id="gr" viewBox="0 0 600 200"></svg><p>Temperatura, °C</p><svg id="gt" viewBox="0 0 600 200"></svg><p>Pressão, hPa</p><svg id="gpr" viewBox="0 0 600 200"></svg><p>Umidade, %</p><svg id="gh" viewBox="0 0 600 200"></svg><h2>Recordes (modelo, cidade escolhida)</h2><div class="s"><table><thead><tr><th>Período</th><th>Rajada</th><th>Chuva mm</th><th>Máx. °C</th></tr></thead><tbody id="rt"></tbody></table></div>
 
-</section><section hidden><h2>Comparar</h2><p class="m">Escolha duas ou mais (toque para marcar). A primeira da lista é a referência.</p>
+</section><section hidden><h2>Comparar</h2><select id="cv"><option value="t">Temperatura</option><option value="w">Vento médio</option><option value="g">Rajada</option><option value="p">Chuva</option><option value="h">Umidade</option><option value="pr">Pressão</option></select> <select id="cper"><option value="1">24 h</option><option value="7">7 dias</option><option value="30">30 dias</option></select><svg id="gc" viewBox="0 0 600 200"></svg><p id="cl"></p><table><thead><tr><th>Cidade</th><th>Umidade %</th><th>Pressão hPa</th></tr></thead><tbody id="ct"></tbody></table><p class="m">Escolha duas ou mais (toque para marcar). A primeira da lista é a referência.</p>
 <select id="cmp" multiple size="7"></select><div class="s"><table><thead><tr><th>Estação</th><th>Vento km/h</th><th>Rajada km/h</th><th>Chuva hoje mm</th><th>Temp. °C</th></tr></thead><tbody id="tb"></tbody></table></div>
 <small>Aeroportos: observações METAR via Iowa Environmental Mesonet. INMET e CEMADEN não estão integrados (exigem credenciais de acesso).</small>
 </section><section hidden><h2>Minhas caçadas</h2>
-<p><input type="datetime-local" id="kd" aria-label="Data e hora"> <input id="kl" placeholder="Local"></p>
+<p><input id="kname" placeholder="Nome do registro"> <input id="kp" type="number" min="0" inputmode="decimal" placeholder="Chuva mm"></p><p class="m">Observações pessoais, sem confirmação oficial.</p><p><input type="datetime-local" id="kd" aria-label="Data e hora"> <input id="kl" placeholder="Local"></p>
 <p><select id="kt" aria-label="Tipo"><option>Tempestade</option><option>Ventania</option><option>Granizo</option><option>Raios</option><option>Outro</option></select> <input id="kv" type="number" min="0" inputmode="decimal" placeholder="Rajada km/h" size="10"></p>
 <textarea id="kn" rows="3" placeholder="O que você viu?"></textarea>
-<p>Foto (opcional)<br><input type="file" id="kf" accept="image/*"></p>
+<textarea id="ko" rows="2" placeholder="Observações adicionais"></textarea><p>Foto (opcional)<br><input type="file" id="kf" accept="image/*"></p>
 <button id="ks">Registrar caçada</button> <span id="km" class="m"></span>
-<div id="kr"></div></section><section hidden><h2>Alertas e potencial (próximas 6 h)</h2>
+<div id="kr"></div></section><section hidden><h2>Alertas e potencial (próximas 6 h)</h2><p>Avisar com rajada de <input id="lg" type="number" min="20" style="width:80px"> km/h ou chuva de <input id="lc" type="number" min="1" style="width:80px"> mm/h</p><p id="la" class="m"></p>
 <button id="perm">Ativar notificações</button><p class="m" id="ps">As notificações só funcionam com o app aberto.</p>
 <div id="amap"></div><div id="al"></div>
-<h3>Qual é a diferença?</h3>
+<h3>Acompanhamento</h3><div id="ac" class="m">Carregando…</div><h3>Qual é a diferença?</h3>
 <p><b>Níveis deste app (N1 a N5):</b> estimativa própria, não oficial, de potencial de tempestade, feita com rajada, chuva e instabilidade de um modelo. Os polígonos marcam a região de cada cidade, não o caminho da tempestade.</p>
 <p><b>Escala Fujita (F0 a F5):</b> classifica um tornado <b>depois</b> que ele acontece, pelos estragos. Não serve de previsão. Faixas de vento estimadas: F0 64–116, F1 117–180, F2 181–253, F3 254–332, F4 333–418, F5 419–512 km/h.</p>
 <p><b>Chance de tornado:</b> indisponível. Estas fontes não permitem calcular.</p>
@@ -110,16 +111,17 @@ let lista=ler("cacadas",[]),perfil=ler("perfil",{});
 function aplicar(){document.documentElement.dataset.t=perfil.tema||"";g("tema").value=perfil.tema||"";g("nome").value=perfil.nome||"";g("who").textContent=perfil.nome||"";
  g("av").hidden=!imagemOk(perfil.foto);if(!g("av").hidden)g("av").src=perfil.foto}
 function mudar(k,v){perfil[k]=v;if(!gravar("perfil",perfil))g("om").textContent="Sem espaço para salvar.";aplicar()}
-function mostrar(){g("kr").innerHTML=lista.length?[...lista].sort((a,b)=>String(b.d).localeCompare(a.d)).map(x=>`<div class="log"><b>${limpo(x.t)} · ${limpo(x.l||"Sem local")}</b><br><small>${limpo(String(x.d).replace("T"," "))}${x.v?" · rajada "+limpo(x.v)+" km/h":""}</small><br>${limpo(x.n)}${imagemOk(x.f)?`<br><img src="${x.f}" alt="">`:""}<br><button data-id="${Number(x.id)}">Apagar</button></div>`).join(""):"<p class='m'>Nenhuma caçada registrada ainda.</p>"}
+function mostrar(){g("kr").innerHTML=lista.length?[...lista].sort((a,b)=>String(b.d).localeCompare(a.d)).map(x=>`<div class="log"><small>Observação pessoal</small><br><b>${limpo(x.nm||x.t)} · ${limpo(x.l||"Sem local")}</b><br><small>${limpo(String(x.d).replace("T"," "))}${x.nm?" · "+limpo(x.t):""}${x.p?" · chuva "+limpo(x.p)+" mm":""}${x.v?" · rajada "+limpo(x.v)+" km/h":""}</small><br>${limpo(x.n)}${x.o?"<br>Obs.: "+limpo(x.o):""}${imagemOk(x.f)?`<br><img src="${x.f}" alt="">`:""}<br><button data-ed="${Number(x.id)}">Editar</button> <button data-id="${Number(x.id)}">Apagar</button></div>`).join(""):"<p class='m'>Nenhuma caçada registrada ainda.</p>"}
 const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 g("kd").value=agora();
 g("ks").onclick=async()=>{try{const f=g("kf").files[0];
- const x={id:Date.now(),d:g("kd").value||agora(),l:g("kl").value,t:g("kt").value,v:g("kv").value,n:g("kn").value,f:f?await reduzir(f,800):""};
- if(!gravar("cacadas",[...lista,x])){g("km").textContent="Sem espaço. Tente sem foto ou apague registros antigos.";return}
- lista.push(x);["kl","kv","kn","kf"].forEach(i=>g(i).value="");g("kd").value=agora();g("km").textContent="Registrada!";mostrar()}
+ const x={id:Date.now(),d:g("kd").value||agora(),l:g("kl").value,nm:g("kname").value,p:g("kp").value,t:g("kt").value,v:g("kv").value,n:g("kn").value,o:g("ko").value,f:f?await reduzir(f,800):""};
+ const velho=lista.find(y=>y.id===edit);if(velho){x.id=velho.id;x.f=x.f||velho.f}const nova=velho?lista.map(y=>y===velho?x:y):[...lista,x];if(!gravar("cacadas",nova)){g("km").textContent="Sem espaço. Tente sem foto ou apague registros antigos.";return}
+ lista=nova;edit=null;g("ks").textContent="Registrar caçada";["ko","kname","kp","kl","kv","kn","kf"].forEach(i=>g(i).value="");g("kd").value=agora();g("km").textContent="Salva!";mostrar()}
  catch(e){g("km").textContent="Não consegui ler essa foto."}};
-let armado;
-g("kr").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;
+let armado,edit;
+g("kr").onclick=e=>{const ed=e.target.closest("button[data-ed]");
+ if(ed){const x=lista.find(y=>y.id==ed.dataset.ed);edit=x.id;for(const[i,k]of[["kname","nm"],["kd","d"],["kl","l"],["kt","t"],["kv","v"],["kp","p"],["kn","n"],["ko","o"]])g(i).value=x[k]||"";g("ks").textContent="Salvar alterações";g("kd").scrollIntoView();return}const b=e.target.closest("button[data-id]");if(!b)return;
  if(armado!==b){armado=b;b.textContent="Toque de novo para apagar";return}
  const nova=lista.filter(x=>x.id!=b.dataset.id);if(gravar("cacadas",nova)){lista=nova;mostrar()}};
 g("opt").onclick=()=>g("dlg").showModal();g("fechar").onclick=()=>g("dlg").close();
@@ -129,4 +131,92 @@ g("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjec
 g("imp").onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n))throw 1;
  const m=[...new Map([...lista,...n].map(x=>[x.id,x])).values()];if(!gravar("cacadas",m))throw 1;lista=m;mostrar();g("om").textContent="Cópia restaurada."}catch(x){g("om").textContent="Não consegui restaurar esse arquivo."}};
 aplicar();mostrar()})();
-</script></body></html>
+</script><script>
+(()=>{const g=i=>document.getElementById(i);
+const HVS="wind_speed_10m,wind_gusts_10m,precipitation,temperature_2m,pressure_msl,relative_humidity_2m";
+const keys=["w","g","p","t","pr","h"];
+const api=(c,q)=>json(`https://api.open-meteo.com/v1/forecast?latitude=${c.map(x=>x[1])}&longitude=${c.map(x=>x[2])}&hourly=${HVS}&timeformat=unixtime&timezone=America/Sao_Paulo&${q}`);
+const linhas=j=>j.hourly.time.map((t,i)=>({ts:t*1000,...Object.fromEntries(HVS.split(",").map((v,k)=>[keys[k],j.hourly[v][i]]))})).filter(r=>r.ts<=Date.now());
+const dt=t=>new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const cores=["#22c55e","#ef4444","#38bdf8","#facc15","#d946ef"];
+function gx(id,series){const pts=series.flatMap(s=>s.filter(p=>ok(p[1])));
+ if(!pts.length){g(id).innerHTML='<text x="20" y="100">Indisponível neste período</text>';return}
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),x=t=>40+(t-a)/(b-a||1)*550,y=v=>175-(v-lo)/(hi-lo||1)*160;
+ g(id).innerHTML=`<text x="2" y="16">${f(hi)}</text><text x="2" y="175">${f(lo)}</text><text x="40" y="195">${dt(a)}</text><text x="590" y="195" text-anchor="end">${dt(b)}</text>`+series.map((s,i)=>`<path fill="none" stroke="${cores[i%5]}" stroke-width="2" d="${s.filter(p=>ok(p[1])).map((p,k)=>(k?"L":"M")+x(p[0])+" "+y(p[1])).join("")}"/>`).join("")}
+
+/* validação: sinaliza, nunca apaga */
+function problemas(s){const p=[];
+ if(s.g>150)p.push(`rajada extrema (${f(s.g)} km/h)`);if(s.w>120)p.push("vento médio extremo");
+ if(ok(s.g)&&ok(s.w)&&s.g<s.w)p.push("rajada menor que o vento médio");
+ if(ok(s.t)&&(s.t<-10||s.t>46))p.push("temperatura fora do usual");
+ if(s.time&&model.length){const m=[...model].sort((a,b)=>Math.hypot(a.lat-s.lat,a.lon-s.lon)-Math.hypot(b.lat-s.lat,b.lon-s.lon))[0];
+  if(Math.hypot(m.lat-s.lat,m.lon-s.lon)<.6&&(Math.abs(s.w-m.w)>40||Math.abs(s.t-m.t)>10))p.push("muito diferente do modelo próximo")}
+ return p}
+function qualidade(){const todos=[mine(),...model,...air].filter(Boolean),ruins=todos.map(s=>[s,problemas(s)]).filter(x=>x[1].length);
+ g("qa").innerHTML=ruins.length?ruins.map(([s,p])=>`<div class="log">⚠ <b>Suspeito: ${esc(s.name)}</b><br>${p.join("; ")}. Valor mantido.</div>`).join(""):`<p class="m">${todos.length?"Nenhuma anomalia nas leituras atuais. Isso não confirma que estejam corretas.":"Dados indisponíveis."}</p>`}
+
+/* histórico */
+let n=0;
+history=async function(){const id=++n,per=g("per").value,c=CITIES[g("city").value];g("hx").hidden=per!="c";
+ const hoje=day(Date.now()),de=per=="c"?g("de").value:day(Date.now()-(per=="1"?1:per-1)*864e5),ate=per=="c"?g("ate").value:hoje;
+ if(!de||!ate||de>ate){g("hs").textContent="Escolha as duas datas.";return}
+ g("hs").textContent="Carregando…";
+ try{let rows;
+  if(g("src").value=="e")rows=esp.filter(x=>day(x.ts)>=de&&day(x.ts)<=ate).map(x=>({ts:x.ts,w:x.vel,g:x.raj,p:x.chuva_mm}));
+  else rows=linhas(await api([c],`start_date=${de}&end_date=${ate}`));
+  const mes=linhas(await api([c],`past_days=29&forecast_days=1`));
+  if(id!=n)return;
+  if(per=="1")rows=rows.filter(r=>r.ts>Date.now()-864e5);
+  const col=k=>rows.map(r=>r[k]),min=a=>{a=a.filter(ok);return a.length?Math.min(...a):null},gm=max(col("g")),q=rows.find(r=>r.g===gm);
+  g("hs").textContent=g("src").value=="e"?"Fonte: minha estação":`Fonte: modelo Open-Meteo, ${c[0]} (não é medição)`;
+  g("rec").innerHTML=[["Maior rajada",f(gm," km/h")],["Quando",q&&ok(gm)?dt(q.ts):"indisponível"],["Chuva total",f(sum(col("p"))," mm")],["Temp. máx.",f(max(col("t"))," °C")],["Temp. mín.",f(min(col("t"))," °C")],["Pressão mín.",f(min(col("pr"))," hPa")]].map(card).join("");
+  const s=k=>rows.map(r=>[r.ts,r[k]]);
+  for(const i of ["gw","gw2"])gx(i,[s("w"),s("g")]);
+  gx("gr",[s("p")]);gx("gt",[s("t")]);gx("gpr",[s("pr")]);gx("gh",[s("h")]);
+  g("rt").innerHTML=[["Hoje",1],["7 dias",7],["30 dias",30]].map(([nome,d])=>{const r=mes.filter(x=>day(x.ts)>=day(Date.now()-(d-1)*864e5));return`<tr><td>${nome}</td><td>${f(max(r.map(x=>x.g)))}</td><td>${f(sum(r.map(x=>x.p)))}</td><td>${f(max(r.map(x=>x.t)))}</td></tr>`}).join("")
+ }catch(e){if(id==n){g("hs").textContent="Histórico indisponível agora.";g("rec").innerHTML=g("rt").innerHTML="";["gw","gw2","gr","gt","gpr","gh"].forEach(i=>g(i).innerHTML="")}}};
+["per","de","ate","src"].forEach(i=>g(i).onchange=()=>history());
+
+/* comparação */
+let m=0;
+async function comparar(){const id=++m,sel=[...g("cmp").selectedOptions].map(o=>CITIES.findIndex(c=>o.value==c[0]+" (modelo)")).filter(i=>i>=0).slice(0,5);
+ g("ct").innerHTML=sel.map(i=>model[i]).filter(Boolean).map(s=>`<tr><td>${s.name.replace(" (modelo)","")}</td><td>${f(s.c.relative_humidity_2m)}</td><td>${f(s.c.pressure_msl)}</td></tr>`).join("");
+ if(!sel.length){g("gc").innerHTML="";g("cl").textContent="Marque cidades na lista.";return}
+ try{let j=await api(sel.map(i=>CITIES[i]),`past_days=${g("cper").value}&forecast_days=1`);j=[].concat(j);if(id!=m)return;
+  const desde=Date.now()-g("cper").value*864e5;
+  gx("gc",j.map(x=>linhas(x).filter(r=>r.ts>=desde).map(r=>[r.ts,r[g("cv").value]])));
+  g("cl").innerHTML=sel.map((i,k)=>`<span style="color:${cores[k]}">● ${CITIES[i][0]}</span>`).join(" ")}
+ catch(e){g("cl").textContent="Gráfico indisponível agora.";g("gc").innerHTML=""}}
+g("cv").onchange=g("cper").onchange=comparar;g("cmp").addEventListener("change",comparar);
+
+/* alertas configuráveis */
+const le=k=>{try{return localStorage.getItem(k)}catch(e){return null}},grava=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+g("lg").value=le("lg")||60;g("lc").value=le("lc")||20;
+async function limites(){const s=model[g("city").value],r=[];
+ if(!s){g("la").textContent="Dados indisponíveis.";return}
+ if(s.g>=+g("lg").value)r.push(`rajada ${f(s.g)} km/h`);if(s.c.precipitation>=+g("lc").value/4)r.push(`chuva ${f(s.c.precipitation)} mm em 15 min`);
+ const txt=r.length?`Modelo indica em ${s.name.replace(" (modelo)","")}: ${r.join(", ")}. Não é ocorrência confirmada.`:"Nenhum limite atingido agora no modelo.";
+ g("la").textContent=txt;const chave=new Date().toISOString().slice(0,13)+g("city").value;
+ if(r.length&&window.Notification&&Notification.permission=="granted"&&le("lk")!=chave){const reg=await navigator.serviceWorker.ready;reg.showNotification("Limite atingido",{body:txt,icon:"icon-192.png"});grava("lk",chave)}}
+g("lg").onchange=g("lc").onchange=()=>{grava("lg",g("lg").value);grava("lc",g("lc").value);limites()};
+
+let visto;
+setInterval(()=>{if(model.length&&visto!==model){visto=model;qualidade();limites();comparar();history()}},2000);
+g("city").addEventListener("change",limites);
+})();
+</script>
+<script>
+(()=>{const g=i=>document.getElementById(i);let n=0,visto,quando=0;
+async function acompanhar(){const id=++n,c=CITIES[g("city").value];g("ac").textContent="Carregando…";
+ try{const j=await json(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&hourly=pressure_msl,wind_gusts_10m,precipitation,wind_direction_10m&past_hours=4&forecast_hours=4&timeformat=unixtime`),radar=await dbzAt(c[1],c[2]);if(id!=n)return;
+  const h=j.hourly,i=h.time.reduce((a,t,k)=>t*1000<=Date.now()?k:a,0),dif=(v,a,b)=>ok(h[v][a])&&ok(h[v][b])?h[v][b]-h[v][a]:null,dp=dif("pressure_msl",i-3,i);
+  g("ac").innerHTML=`<b>${c[0]}</b> (modelo Open-Meteo)<br>Pressão nas últimas 3 h: ${f(dp," hPa")}${ok(dp)&&dp<=-3?" (queda acentuada, vale observar)":""}<br>Rajada agora: ${f(h.wind_gusts_10m[i]," km/h")}; em 3 h (previsão): ${f(h.wind_gusts_10m[i+3]," km/h")}<br>Chuva prevista nas próximas 3 h: ${f(sum(h.precipitation.slice(i+1,i+4))," mm")}<br>Direção do vento: ${f(h.wind_direction_10m[i],"°")}<br>Radar no ponto (RainViewer): ${radar}<br>Movimento de células e satélite: indisponíveis. A pressão oscila naturalmente ao longo do dia; estes dados não confirmam tempestade nem tornado.`
+ }catch(e){if(id==n)g("ac").textContent="Acompanhamento indisponível agora."}}
+function popups(){const todas=[...model,...air];marks.eachLayer(m=>{const p=m.getLatLng(),x=todas.find(y=>+y.lat==p.lat&&+y.lon==p.lng);if(!x)return;
+ m.setPopupContent(`<b>${esc(x.name)}</b><br>${x.time?"Observação aeroportuária (METAR)":"Modelo Open-Meteo, não é estação"}<br>Lat ${p.lat.toFixed(2)}, lon ${p.lng.toFixed(2)}<br>Temp. ${f(x.t," °C")}<br>Vento ${f(x.w," km/h")}<br>Rajada ${f(x.g," km/h")}<br>Chuva hoje ${f(x.p," mm")}<br>Horário: ${x.time?new Date(x.time).toLocaleString("pt-BR"):esc(x.c.time.replace("T"," "))}`)})}
+g("layer").addEventListener("change",popups);g("city").addEventListener("change",acompanhar);
+setInterval(()=>{if(model.length&&visto!==model){visto=model;quando=Date.now();popups();acompanhar()}
+ else if(quando&&Date.now()-quando>9e5)g("st").textContent="Dados desatualizados: última leitura às "+new Date(quando).toLocaleTimeString("pt-BR")},2500);
+})();
+</script>
+</body></html>
