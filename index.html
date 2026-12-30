@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>STORM TRACKER SP MOBILE</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000000"><link rel="icon" href="icon-192.png"><title>STORM TRACKER SP MOBILE</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
@@ -12,18 +12,18 @@ select,input,button{background:#141a21;color:#eef3f8;border:1px solid #34414f;pa
 .s{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:7px;border-bottom:1px solid #2a3440;text-align:right}td:first-child,th:first-child{text-align:left}
 svg{width:100%;background:#141a21}svg text{fill:#9fb0c0;font-size:11px}small,.m{color:#9fb0c0}
 #leg span{display:inline-block;padding:2px 6px;color:#000;font-size:12px}a{color:#4ea8ff}
-</style></head><body><main>
-<h1>STORM TRACKER SP MOBILE</h1><p class="m" id="st">Carregando…</p>
+#ban{padding:10px;margin-bottom:10px;border:1px solid #34414f}#amap{height:45vh}#map.big{position:fixed;inset:0;height:100%;z-index:2500}#full.big{position:fixed;top:10px;right:10px;z-index:2600}.al{border-left:8px solid;background:#141a21;padding:8px;margin:6px 0}</style></head><body><main>
+<div id="ban" role="status">Analisando as próximas 6 horas…</div><h1>STORM TRACKER SP MOBILE</h1><p class="m" id="st">Carregando…</p>
 <select id="city" aria-label="Local"></select> <button id="ref">Atualizar</button>
 
-<section><h2>Painel</h2><div class="g" id="cards"></div>
+<section><button id="loc">Usar minha localização</button><div class="g" id="hi"></div><h2>Painel</h2><div class="g" id="cards"></div>
 <small>Valores de modelo (Open-Meteo) para o local escolhido, não de estação física.</small>
 
 <details><summary>MEU ANEMÔMETRO (futuro, opcional)</summary>
 <input id="url" placeholder="https://SEU-PROJETO.firebaseio.com" size="34"> <input id="sid" value="meu-anemometro" aria-label="Identificação"> <button id="save">Conectar</button>
 <p id="es">Aguardando conexão</p><div class="g" id="ec"></div>
 
-</details></section><section hidden><h2>Radar</h2><select id="layer" aria-label="Camada"><option value="c">Cidades e aeroportos</option><option value="w">Vento (setas)</option><option value="t">Temperatura</option><option value="n">Sem marcadores</option></select> <label><input type="checkbox" id="on" checked> Chuva (radar)</label><div id="map"></div>
+</details></section><section hidden><h2>Radar</h2><select id="layer" aria-label="Camada"><option value="c">Cidades e aeroportos</option><option value="w">Vento (setas)</option><option value="t">Temperatura</option><option value="n">Sem marcadores</option></select> <label><input type="checkbox" id="on" checked> Chuva (radar)</label><button id="full">Tela cheia</button><div id="map"></div>
 <button id="play">Animar</button> <input type="range" id="fr" min="0" value="0" aria-label="Horário do radar"> <span id="ft"></span>
 <div id="leg" class="m">Carregando escala dBZ…</div>
 <small>Radar: <a href="https://www.rainviewer.com/">Weather data by RainViewer</a>. Núcleos de tempestade: áreas de cerca de 45 dBZ ou mais (leitura visual). Toque no mapa para ler o dBZ do ponto.</small>
@@ -36,4 +36,11 @@ svg{width:100%;background:#141a21}svg text{fill:#9fb0c0;font-size:11px}small,.m{
 </section><section hidden><h2>Comparar</h2><p class="m">Escolha duas ou mais (toque para marcar). A primeira da lista é a referência.</p>
 <select id="cmp" multiple size="7"></select><div class="s"><table><thead><tr><th>Estação</th><th>Vento km/h</th><th>Rajada km/h</th><th>Chuva hoje mm</th><th>Temp. °C</th></tr></thead><tbody id="tb"></tbody></table></div>
 <small>Aeroportos: observações METAR via Iowa Environmental Mesonet. INMET e CEMADEN não estão integrados (exigem credenciais de acesso).</small>
-</section></main><nav><button class=on><b>⌂</b>Início</button><button><b>◎</b>Radar</button><button><b>≋</b>Vento</button><button><b>◷</b>Histórico</button><button><b>⇄</b>Comparar</button></nav><script src="app.js"></script></body></html>
+</section><section hidden><h2>Alertas e potencial (próximas 6 h)</h2>
+<button id="perm">Ativar notificações</button><p class="m" id="ps">As notificações só funcionam com o app aberto.</p>
+<div id="amap"></div><div id="al"></div>
+<h3>Qual é a diferença?</h3>
+<p><b>Níveis deste app (N1 a N5):</b> estimativa própria, não oficial, de potencial de tempestade, feita com rajada, chuva e instabilidade de um modelo. Os polígonos marcam a região de cada cidade, não o caminho da tempestade.</p>
+<p><b>Escala Fujita (F0 a F5):</b> classifica um tornado <b>depois</b> que ele acontece, pelos estragos. Não serve de previsão. Faixas de vento estimadas: F0 64–116, F1 117–180, F2 181–253, F3 254–332, F4 333–418, F5 419–512 km/h.</p>
+<p><b>Chance de tornado:</b> indisponível. Estas fontes não permitem calcular.</p>
+<p>Avisos oficiais: <a href="https://alertas2.inmet.gov.br/">INMET</a>. Para SMS da Defesa Civil, envie seu CEP para 40199. Emergência: 199 (Defesa Civil) ou 193 (Bombeiros).</p></section></main><nav><button class=on><b>⌂</b>Início</button><button><b>◎</b>Radar</button><button><b>≋</b>Vento</button><button><b>◷</b>Histórico</button><button><b>⇄</b>Comparar</button><button><b>⚠</b>Alertas</button></nav><script src="app.js"></script><script src="extras.js"></script></body></html>
