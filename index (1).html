@@ -1,0 +1,132 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000000"><link rel="icon" href="icon-192.png"><title>STORM TRACKER SP MOBILE</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+body{margin:0;background:#000;color:#eef3f8;font:15px system-ui,sans-serif;color-scheme:dark}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0d1117;z-index:2000;padding-bottom:env(safe-area-inset-bottom)}nav button{flex:1;margin:0;border:0;font-size:12px;min-height:58px}nav b{display:block;font-size:20px}nav .on{color:#4ea8ff;border-top:3px solid #e5383b}select,input,button{min-height:44px}main{padding-bottom:90px!important;max-width:1100px;margin:auto;padding:14px}
+h1{font-size:1.3rem;margin:0;border-left:6px solid #e5383b;padding-left:10px}h2{color:#4ea8ff;margin-top:28px}
+#map{height:65vh}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.c{background:#141a21;border-top:2px solid #4ea8ff;padding:10px}.c b{display:block;font-size:1.8rem}
+select,input,button{background:#141a21;color:#eef3f8;border:1px solid #34414f;padding:7px;font:inherit;margin:3px 0;max-width:100%}
+.s{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:7px;border-bottom:1px solid #2a3440;text-align:right}td:first-child,th:first-child{text-align:left}
+#gw,#gr,#gw2{width:100%;background:#141a21}svg text{fill:#9fb0c0;font-size:11px}small,.m{color:#9fb0c0}
+#leg span{display:inline-block;padding:2px 6px;color:#000;font-size:12px}a{color:#4ea8ff}
+#ban{padding:10px;margin-bottom:10px;border:1px solid #34414f}#amap{height:45vh}#map.big{position:fixed;inset:0;height:100%;z-index:2500}#full.big{position:fixed;top:10px;right:10px;z-index:2600}.al{border-left:8px solid;background:#141a21;padding:8px;margin:6px 0}
+/* visual compacto */
+body{font-size:13px;line-height:1.4;background:#05070a}
+main{padding:10px 10px 80px!important}
+h1{font-size:1rem;border-left-width:4px}h2{font-size:1rem;margin:16px 0 8px}
+#ban{font-size:12px;padding:7px 10px;border:0;border-radius:10px;background:#11161d}
+select,input,button{min-height:36px;padding:4px 10px;border:0;border-radius:10px;background:#161d26}
+.g{grid-template-columns:repeat(3,1fr);gap:6px}
+.c{border:0;border-radius:10px;background:#11161d;padding:8px;font-size:11px;color:#9fb0c0}
+.c b{font-size:1.15rem;color:#eef3f8;margin-top:2px}
+td,th{padding:5px 6px;border-bottom-color:#1a222c}
+svg text{font-size:13px}
+#map{height:62vh;border-radius:12px}#amap{height:36vh;border-radius:12px}
+.al{border-left-width:4px;border-radius:8px;background:#11161d;font-size:12px}
+nav button{min-height:48px;font-size:10px;border-radius:0;background:none;padding:0}nav b{font-size:16px}nav .on{border-top-width:2px}
+/* tela cheia */
+#map.big{position:fixed!important;top:0;left:0;width:100vw;height:100vh!important;height:100dvh!important;z-index:2500;border-radius:0}
+#full.big{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2600;background:#e5383b;color:#fff}
+/* botões ovais */
+select,input:not([type=checkbox]):not([type=range]),button{border-radius:999px;min-height:40px;padding:6px 16px}
+select[multiple]{border-radius:14px;padding:6px}
+nav{gap:2px;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav button{border-radius:999px;padding:0;min-height:46px}
+nav .on{border:0;background:#17324f}
+
+/* temas */
+:root{--bg:#05070a;--card:#11161d;--ctl:#161d26;--tx:#eef3f8;--mu:#9fb0c0;--ac:#4ea8ff;--sel:#17324f}
+:root[data-t=preto]{--bg:#000;--card:#0d0d0d;--ctl:#1a1a1a;--sel:#2a2a2a}
+:root[data-t=claro]{--bg:#f2f4f7;--card:#fff;--ctl:#e3e8ef;--tx:#101820;--mu:#52606d;--ac:#0b63c5;--sel:#cfe2f8;color-scheme:light}
+:root[data-t=claro] body{color-scheme:light}
+:root[data-t=roxo]{--bg:#0d0814;--card:#181024;--ctl:#231734;--ac:#c084fc;--sel:#3b2458}
+:root[data-t=verde]{--bg:#050c09;--card:#0e1a14;--ctl:#15261d;--ac:#34d399;--sel:#174532}
+body{background:var(--bg);color:var(--tx)}
+.c,.al,#ban,svg[id^=g],#gw,#gr,#gw2{background:var(--card)}
+.c,.m,small,svg text{color:var(--mu);fill:var(--mu)}.c b{color:var(--tx)}
+select,input,button{background:var(--ctl);color:var(--tx)}
+nav{background:var(--card)}nav button{background:none;font-size:9px}nav .on{background:var(--sel);color:var(--ac)}
+h2,a{color:var(--ac)}.c{border-top-color:var(--ac)}td,th{border-bottom-color:var(--ctl)}
+#top{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px}
+.av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--ctl)}
+dialog{background:var(--card);color:var(--tx);border:0;border-radius:16px;width:min(90vw,380px)}
+textarea{width:100%;box-sizing:border-box;background:var(--ctl);color:var(--tx);border:0;border-radius:14px;padding:10px;font:inherit}
+.log{background:var(--card);border-radius:12px;padding:10px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.log img{width:100%;border-radius:8px}
+</style></head><body><main><div id="top"><span id="who"></span><img id="av" class="av" alt="" hidden><button id="opt">⚙ Opções</button></div>
+<dialog id="dlg"><h2>Opções</h2><p><input id="nome" placeholder="Seu nome" maxlength="30"></p>
+<p>Foto de perfil<br><input type="file" id="foto" accept="image/*"></p>
+<p>Tema<br><select id="tema"><option value="">Azul escuro</option><option value="preto">Preto</option><option value="claro">Branco</option><option value="roxo">Roxo</option><option value="verde">Verde</option></select></p>
+<p><button id="exp">Salvar cópia das caçadas</button> <label>Restaurar cópia<br><input type="file" id="imp" accept=".json"></label></p>
+<p id="om" class="m"></p><button id="fechar">Fechar</button></dialog>
+<div id="ban" role="status">Analisando as próximas 6 horas…</div><h1>STORM TRACKER SP MOBILE</h1><p class="m" id="st">Carregando…</p>
+<select id="city" aria-label="Local"></select> <button id="ref">Atualizar</button>
+
+<section><button id="loc">Usar minha localização</button><div class="g" id="hi"></div><h2>Painel</h2><div class="g" id="cards"></div>
+<small>Valores de modelo (Open-Meteo) para o local escolhido, não de estação física.</small>
+
+<details><summary>MEU ANEMÔMETRO (futuro, opcional)</summary>
+<input id="url" placeholder="https://SEU-PROJETO.firebaseio.com" size="34"> <input id="sid" value="meu-anemometro" aria-label="Identificação"> <button id="save">Conectar</button>
+<p id="es">Aguardando conexão</p><div class="g" id="ec"></div>
+
+</details></section><section hidden><h2>Radar</h2><select id="layer" aria-label="Camada"><option value="c">Cidades e aeroportos</option><option value="w">Vento (setas)</option><option value="t">Temperatura</option><option value="n">Sem marcadores</option></select> <label><input type="checkbox" id="on" checked> Chuva (radar)</label><button id="full">Tela cheia</button><div id="map"></div>
+<button id="play">Animar</button> <input type="range" id="fr" min="0" value="0" aria-label="Horário do radar"> <span id="ft"></span>
+<div id="leg" class="m">Carregando escala dBZ…</div>
+<small>Radar: <a href="https://www.rainviewer.com/">Weather data by RainViewer</a>. Núcleos de tempestade: áreas de cerca de 45 dBZ ou mais (leitura visual). Toque no mapa para ler o dBZ do ponto.</small>
+
+</section><section hidden><h2>Vento</h2><div class="g" id="vc"></div><p>Vento (azul) e rajada (vermelho), km/h</p><svg id="gw" viewBox="0 0 600 200"></svg><h2>Cidades agora</h2><div class="s"><table><thead><tr><th>Cidade</th><th>Vento</th><th>Rajada</th><th>Direção</th></tr></thead><tbody id="vt"></tbody></table></div></section><section hidden><h2>Histórico</h2>
+<select id="src"><option value="m">Local escolhido (modelo)</option><option value="e">Minha estação</option></select>
+<input type="date" id="date" aria-label="Dia"> <span class="m">vazio = últimas 24 h</span>
+<div id="rec" class="g"></div><p>Vento (azul) e rajada (vermelho), km/h</p><svg id="gw2" viewBox="0 0 600 200"></svg><p>Chuva, mm</p><svg id="gr" viewBox="0 0 600 200"></svg>
+
+</section><section hidden><h2>Comparar</h2><p class="m">Escolha duas ou mais (toque para marcar). A primeira da lista é a referência.</p>
+<select id="cmp" multiple size="7"></select><div class="s"><table><thead><tr><th>Estação</th><th>Vento km/h</th><th>Rajada km/h</th><th>Chuva hoje mm</th><th>Temp. °C</th></tr></thead><tbody id="tb"></tbody></table></div>
+<small>Aeroportos: observações METAR via Iowa Environmental Mesonet. INMET e CEMADEN não estão integrados (exigem credenciais de acesso).</small>
+</section><section hidden><h2>Minhas caçadas</h2>
+<p><input type="datetime-local" id="kd" aria-label="Data e hora"> <input id="kl" placeholder="Local"></p>
+<p><select id="kt" aria-label="Tipo"><option>Tempestade</option><option>Ventania</option><option>Granizo</option><option>Raios</option><option>Outro</option></select> <input id="kv" type="number" min="0" inputmode="decimal" placeholder="Rajada km/h" size="10"></p>
+<textarea id="kn" rows="3" placeholder="O que você viu?"></textarea>
+<p>Foto (opcional)<br><input type="file" id="kf" accept="image/*"></p>
+<button id="ks">Registrar caçada</button> <span id="km" class="m"></span>
+<div id="kr"></div></section><section hidden><h2>Alertas e potencial (próximas 6 h)</h2>
+<button id="perm">Ativar notificações</button><p class="m" id="ps">As notificações só funcionam com o app aberto.</p>
+<div id="amap"></div><div id="al"></div>
+<h3>Qual é a diferença?</h3>
+<p><b>Níveis deste app (N1 a N5):</b> estimativa própria, não oficial, de potencial de tempestade, feita com rajada, chuva e instabilidade de um modelo. Os polígonos marcam a região de cada cidade, não o caminho da tempestade.</p>
+<p><b>Escala Fujita (F0 a F5):</b> classifica um tornado <b>depois</b> que ele acontece, pelos estragos. Não serve de previsão. Faixas de vento estimadas: F0 64–116, F1 117–180, F2 181–253, F3 254–332, F4 333–418, F5 419–512 km/h.</p>
+<p><b>Chance de tornado:</b> indisponível. Estas fontes não permitem calcular.</p>
+<p>Avisos oficiais: <a href="https://alertas2.inmet.gov.br/">INMET</a>. Para SMS da Defesa Civil, envie seu CEP para 40199. Emergência: 199 (Defesa Civil) ou 193 (Bombeiros).</p></section></main><nav><button class=on><b>⌂</b>Início</button><button><b>◎</b>Radar</button><button><b>≋</b>Vento</button><button><b>◷</b>Histórico</button><button><b>⇄</b>Comparar</button><button><b>✎</b>Caçadas</button><button><b>⚠</b>Alertas</button></nav><script src="app.js"></script><script src="extras.js"></script><script>
+(()=>{const g=i=>document.getElementById(i);
+const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const limpo=t=>String(t??"").replace(/[<>&"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const imagemOk=u=>/^data:image\/jpeg;base64,[\w+\/=]+$/.test(u||"");
+const reduzir=(file,max)=>new Promise((ok,no)=>{const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL("image/jpeg",.7))};
+ im.onerror=no;im.src=url});
+let lista=ler("cacadas",[]),perfil=ler("perfil",{});
+function aplicar(){document.documentElement.dataset.t=perfil.tema||"";g("tema").value=perfil.tema||"";g("nome").value=perfil.nome||"";g("who").textContent=perfil.nome||"";
+ g("av").hidden=!imagemOk(perfil.foto);if(!g("av").hidden)g("av").src=perfil.foto}
+function mudar(k,v){perfil[k]=v;if(!gravar("perfil",perfil))g("om").textContent="Sem espaço para salvar.";aplicar()}
+function mostrar(){g("kr").innerHTML=lista.length?[...lista].sort((a,b)=>String(b.d).localeCompare(a.d)).map(x=>`<div class="log"><b>${limpo(x.t)} · ${limpo(x.l||"Sem local")}</b><br><small>${limpo(String(x.d).replace("T"," "))}${x.v?" · rajada "+limpo(x.v)+" km/h":""}</small><br>${limpo(x.n)}${imagemOk(x.f)?`<br><img src="${x.f}" alt="">`:""}<br><button data-id="${Number(x.id)}">Apagar</button></div>`).join(""):"<p class='m'>Nenhuma caçada registrada ainda.</p>"}
+const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+g("kd").value=agora();
+g("ks").onclick=async()=>{try{const f=g("kf").files[0];
+ const x={id:Date.now(),d:g("kd").value||agora(),l:g("kl").value,t:g("kt").value,v:g("kv").value,n:g("kn").value,f:f?await reduzir(f,800):""};
+ if(!gravar("cacadas",[...lista,x])){g("km").textContent="Sem espaço. Tente sem foto ou apague registros antigos.";return}
+ lista.push(x);["kl","kv","kn","kf"].forEach(i=>g(i).value="");g("kd").value=agora();g("km").textContent="Registrada!";mostrar()}
+ catch(e){g("km").textContent="Não consegui ler essa foto."}};
+let armado;
+g("kr").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;
+ if(armado!==b){armado=b;b.textContent="Toque de novo para apagar";return}
+ const nova=lista.filter(x=>x.id!=b.dataset.id);if(gravar("cacadas",nova)){lista=nova;mostrar()}};
+g("opt").onclick=()=>g("dlg").showModal();g("fechar").onclick=()=>g("dlg").close();
+g("tema").onchange=e=>mudar("tema",e.target.value);g("nome").oninput=e=>mudar("nome",e.target.value);
+g("foto").onchange=async e=>{try{if(e.target.files[0])mudar("foto",await reduzir(e.target.files[0],200))}catch(x){g("om").textContent="Não consegui ler essa foto."}};
+g("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(lista)],{type:"application/json"}));a.download="cacadas.json";a.click()};
+g("imp").onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n))throw 1;
+ const m=[...new Map([...lista,...n].map(x=>[x.id,x])).values()];if(!gravar("cacadas",m))throw 1;lista=m;mostrar();g("om").textContent="Cópia restaurada."}catch(x){g("om").textContent="Não consegui restaurar esse arquivo."}};
+aplicar();mostrar()})();
+</script></body></html>
