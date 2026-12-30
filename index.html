@@ -219,4 +219,55 @@ setInterval(()=>{if(model.length&&visto!==model){visto=model;quando=Date.now();p
  else if(quando&&Date.now()-quando>9e5)g("st").textContent="Dados desatualizados: última leitura às "+new Date(quando).toLocaleTimeString("pt-BR")},2500);
 })();
 </script>
+<div id="ola"><div class="ct">
+<div class="hd"><div><h2 id="sauda"></h2><small id="data"></small></div><img id="oav" class="av" alt="" hidden></div>
+<div class="clima"><span id="ocid"></span><div id="ocond">Carregando…</div><div id="otemp">–</div><small id="omm"></small></div>
+<div id="oc" class="g2"></div><p class="m" id="oup"></p>
+<p class="m">Por onde você quer começar?</p><div id="olab" class="g2"></div></div></div>
+<style>#leg{display:none}
+#ola{position:fixed;inset:0;z-index:3000;background:var(--bg);overflow:auto;padding:16px 12px calc(24px + env(safe-area-inset-bottom))}#ola[hidden]{display:none}
+.ct{max-width:520px;margin:auto}.hd{display:flex;justify-content:space-between;align-items:center}#sauda{font-size:1.4rem;margin:0;color:var(--tx)}
+.clima{margin:14px 0 10px}#otemp{font-size:3.4rem;font-weight:700;line-height:1.1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cx{background:var(--card);border-radius:14px;padding:10px 12px;text-align:left}.cx b{display:block;font-size:1.1rem}.cx i{font-style:normal;font-size:1.2rem;color:var(--ac)}.cx small{display:block}
+#olab button.cx{border-radius:14px;background:var(--card);min-height:74px}
+/* barra inferior flutuante */
+nav{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));border-radius:24px;padding:4px;box-shadow:0 4px 18px #0008}
+nav button{min-width:0}nav button b{width:30px;height:30px;line-height:30px;margin:auto;border-radius:50%}
+nav .on{background:none;border:0;color:var(--ac)}
+nav .on b{background:var(--ac);color:var(--bg);transform:translateY(-12px);box-shadow:0 0 0 4px var(--card);margin-bottom:-6px}
+</style>
+<script>
+(()=>{const g=i=>document.getElementById(i);
+/* tabela oficial RainViewer, coluna Universal Blue, chuva, de 10 a 65 dBZ */
+const PAL="cec087 d2c48b d6c88f dacc93 ded097 88ddee 6cd1eb 51c5e8 36bae5 1baee2 00a3e0 009ad5 0091ca 0088bf 007fb4 0077aa 0070a3 00699c 006295 005b8e 005588 005180 004e78 004a70 004768 ffee00 ffe000 ffd200 ffc500 ffb700 ffaa00 ff9f00 ff9500 ff8b00 ff8100 ff4400 f23600 e62800 d91b00 cd0d00 c10000 a80000 8f0000 760000 5d0000 ffaaff ff9fff ff95ff ff8bff ff81ff ff77ff ff6cff ff62ff ff58ff ff4eff ffffff".split(" ").map((h,i)=>({d:i+10,h,c:[0,2,4].map(k=>parseInt(h.substr(k,2),16))}));
+g("leg").insertAdjacentHTML("afterend",'<div class="m">dBZ '+PAL.filter(p=>p.d%5==0).map(p=>`<span style="background:#${p.h};color:#000;padding:2px 6px;display:inline-block;${p.d>=25&&p.d<35||p.d>=45&&p.d<55?"color:#fff":""}">${p.d}</span>`).join("")+"</div>");
+dbzAt=(lat,lon)=>new Promise(res=>{const fr=frames.at(-1);if(!fr)return res("indisponível");
+ const r=lat*Math.PI/180,X=(lon+180)/360*128,Y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)*64,img=new Image();
+ img.crossOrigin="anonymous";img.onerror=()=>res("indisponível (imagem não carregou)");
+ img.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.drawImage(img,0,0,256,256);
+  const p=x.getImageData(Math.floor(X%1*256),Math.floor(Y%1*256),1,1).data;if(p[3]<30)return res("sem eco");
+  let best,d=1e9;for(const q of PAL){const e=(q.c[0]-p[0])**2+(q.c[1]-p[1])**2+(q.c[2]-p[2])**2;if(e<d){d=e;best=q.d}}
+  res(d>900?"cor não reconhecida":best>=65?"≥ 65 dBZ":"≈ "+best+" dBZ")}catch(e){res("indisponível (leitura bloqueada)")}};
+ img.src=`${host}${fr.path}/256/7/${Math.floor(X)}/${Math.floor(Y)}/2/0_0.png`});
+const h=new Date().getHours();let nome="";try{nome=JSON.parse(localStorage.getItem("perfil"))?.nome||""}catch(e){}
+g("sauda").textContent=(h>=5&&h<12?"Bom dia":h>=12&&h<18?"Boa tarde":"Boa noite")+", "+(nome||"Vicente")+"!";
+const desc={"Início":"Painel completo",Radar:"Chuva e dBZ",Vento:"Rajadas e direção","Histórico":"Recordes e gráficos",Comparar:"Cidades lado a lado","Caçadas":"Seu diário",Alertas:"Tempestades e avisos"};
+document.querySelectorAll("nav button").forEach(t=>{const nm=t.textContent.slice(1),b=document.createElement("button");b.className="cx";b.innerHTML=`<i>${t.querySelector("b").textContent}</i> ${nm}<small class="m">${desc[nm]||""}</small>`;b.onclick=()=>{g("ola").hidden=true;t.click();scrollTo(0,0)};g("olab").appendChild(b)});
+const cond=c=>c==0?"☀️ Céu limpo":c<=2?"⛅ Parcialmente nublado":c==3?"☁️ Nublado":c<=48?"🌫️ Neblina":c<=57?"🌦️ Garoa":c<=67?"🌧️ Chuva":c<=77?"❄️ Neve":c<=82?"🌧️ Pancadas de chuva":c>=95?"⛈️ Trovoada":"Condição indisponível";
+async function clima(){let p={};try{p=JSON.parse(localStorage.getItem("perfil"))||{}}catch(e){}
+ g("oav").hidden=!/^data:image\/jpeg/.test(p.foto||"");if(!g("oav").hidden)g("oav").src=p.foto;
+ const h=new Date().getHours();g("sauda").textContent=(h>=5&&h<12?"Bom dia":h>=12&&h<18?"Boa tarde":"Boa noite")+", "+(p.nome||"Vicente")+"!";
+ g("data").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+ const c=CITIES[g("city").value];g("ocid").textContent="📍 "+c[0];
+ try{const j=await json(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=America/Sao_Paulo`),a=j.current;
+  g("ocond").textContent=cond(a.weather_code);g("otemp").textContent=f(a.temperature_2m,"°C");
+  g("omm").textContent=`Previsão de hoje: mín. ${f(j.daily.temperature_2m_min[0],"°")} / máx. ${f(j.daily.temperature_2m_max[0],"°")}`;
+  g("oc").innerHTML=[["≋","Vento",f(a.wind_speed_10m," km/h")],["💨","Rajada",f(a.wind_gusts_10m," km/h")],["💧","Umidade",f(a.relative_humidity_2m,"%")],["🌡️","Sensação",f(a.apparent_temperature,"°C")]].map(([i,t,v])=>`<div class="cx"><i>${i}</i><small class="m">${t}</small><b>${v}</b></div>`).join("");
+  g("oup").textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+" · modelo Open-Meteo"}
+ catch(e){g("ocond").textContent="Clima indisponível agora";g("otemp").textContent="–";g("omm").textContent=g("oup").textContent="";g("oc").innerHTML=""}}
+const menu=document.createElement("button");menu.textContent="▦ Tela principal";menu.onclick=()=>{g("ola").hidden=false;clima()};g("top").prepend(menu);
+g("city").addEventListener("change",clima);setInterval(()=>{if(!g("ola").hidden)clima()},3e5);clima();
+})();
+</script>
 </body></html>
