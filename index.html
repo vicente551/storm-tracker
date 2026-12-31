@@ -72,7 +72,8 @@ textarea{width:100%;box-sizing:border-box;background:var(--ctl);color:var(--tx);
 <input id="url" placeholder="https://SEU-PROJETO.firebaseio.com" size="34"> <input id="sid" value="meu-anemometro" aria-label="Identificação"> <button id="save">Conectar</button>
 <p id="es">Aguardando conexão</p><div class="g" id="ec"></div>
 
-</details></section><section hidden><h2>Radar</h2><select id="layer" aria-label="Camada"><option value="c">Cidades e aeroportos</option><option value="w">Vento (setas)</option><option value="t">Temperatura</option><option value="n">Sem marcadores</option></select> <label><input type="checkbox" id="on" checked> Chuva (radar)</label><button id="full">Tela cheia</button><div id="map"></div>
+</details></section><section hidden><h2>Radar</h2><select id="layer" aria-label="Camada"><option value="c">Cidades e aeroportos</option><option value="w">Vento (setas)</option><option value="t">Temperatura</option><option value="n">Sem marcadores</option></select> <label><input type="checkbox" id="on" checked> Chuva (radar)</label><button id="full">Tela cheia</button><div id="map"></div><iframe id="wf" title="Mapa Windy.com" hidden style="width:100%;height:65vh;border:0;border-radius:12px"></iframe>
+<p>Tipo <select id="tipo"><option value="">Radar do app</option><option value="wind">Windy: vento</option><option value="gust">Windy: rajadas</option><option value="rain">Windy: chuva (previsão)</option><option value="radar">Windy: radar</option><option value="satellite">Windy: satélite</option><option value="temp">Windy: temperatura</option></select></p>
 <button id="play">Animar</button> <input type="range" id="fr" min="0" value="0" aria-label="Horário do radar"> <span id="ft"></span>
 <div id="leg" class="m">Carregando escala dBZ…</div>
 <small>Radar: <a href="https://www.rainviewer.com/">Weather data by RainViewer</a>. Núcleos de tempestade: áreas de cerca de 45 dBZ ou mais (leitura visual). Toque no mapa para ler o dBZ do ponto.</small>
@@ -269,5 +270,39 @@ async function clima(){let p={};try{p=JSON.parse(localStorage.getItem("perfil"))
 const menu=document.createElement("button");menu.textContent="▦ Tela principal";menu.onclick=()=>{g("ola").hidden=false;clima()};g("top").prepend(menu);
 g("city").addEventListener("change",clima);setInterval(()=>{if(!g("ola").hidden)clima()},3e5);clima();
 })();
+</script>
+<script>
+(()=>{const g=i=>document.getElementById(i);
+g("tipo").onchange=()=>{const o=g("tipo").value;
+ ["map","layer","full","play","fr","ft"].forEach(i=>g(i).style.display=o?"none":"");g("on").parentElement.style.display=g("leg").nextElementSibling.style.display=o?"none":"";
+ g("wf").hidden=!o;
+ if(o){const c=CITIES[g("city").value];g("wf").src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km/h&zoom=6&overlay=${o}&product=${o=="radar"||o=="satellite"?o:"ecmwf"}&level=surface&lat=${c[1]}&lon=${c[2]}`;
+  if(timer)g("play").click()}
+ else{g("wf").removeAttribute("src");map.invalidateSize()}};})();
+</script>
+<script>
+(()=>{const nav=document.querySelector("nav"),main=document.querySelector("main"),g=i=>document.getElementById(i);
+const sec=document.createElement("section");sec.hidden=true;
+sec.innerHTML=`<h2>Meus projetos</h2><p><input id="pn" placeholder="O que você quer criar ou montar?" maxlength="80" style="width:100%;box-sizing:border-box"></p><button id="pc">Criar projeto</button><p class="m">O ajudante sugere passos prontos (não é uma IA). Edite como quiser.</p><div id="pl"></div>`;
+main.appendChild(sec);
+const b=document.createElement("button");b.innerHTML="<b>▣</b>Projetos";nav.appendChild(b);
+const outros=[...nav.children].filter(x=>x!==b);
+const abrir=()=>{outros.forEach(x=>x.classList.remove("on"));main.querySelectorAll("section").forEach(x=>x.hidden=x!==sec);b.classList.add("on");scrollTo(0,0)};
+b.onclick=abrir;outros.forEach(x=>x.addEventListener("click",()=>{sec.hidden=true;b.classList.remove("on")}));
+const c=document.createElement("button");c.className="cx";c.innerHTML="<i>▣</i> Projetos<small class='m'>Ideias e passos</small>";c.onclick=()=>{g("ola").hidden=true;abrir()};g("olab").appendChild(c);
+const passos=n=>/esp|anem|esta[cç]|sensor|arduino|pluvi/i.test(n)?["Listar as peças e o preço","Pedir ajuda a um adulto para montagem e energia","Testar um sensor por vez na bancada","Enviar as leituras pelo Wi-Fi","Fixar em local seguro e longe da rede elétrica"]
+:/app|site|jogo|program/i.test(n)?["Escrever em uma frase o que ele faz","Desenhar as telas no papel","Fazer a primeira função funcionar","Testar no celular","Anotar erros e melhorar um por vez"]
+:["Definir o objetivo","Listar o que vai precisar","Dividir em partes pequenas","Fazer a primeira parte","Testar e melhorar"];
+let L=[];try{L=JSON.parse(localStorage.getItem("projetos"))||[]}catch(e){}
+const salvar=()=>{try{localStorage.setItem("projetos",JSON.stringify(L))}catch(e){}mostrar()};
+const el=(t,txt)=>{const e=document.createElement(t);if(txt)e.textContent=txt;return e};
+let armado;
+function mostrar(){g("pl").replaceChildren(...L.map((p,i)=>{const d=el("div");d.className="log";d.appendChild(el("b",p.n));
+ p.s.forEach(s=>{const l=el("label"),k=el("input");l.style.display="block";k.type="checkbox";k.checked=s.ok;k.onchange=()=>{s.ok=k.checked;salvar()};l.append(k," "+s.t);d.appendChild(l)});
+ const nv=el("input");nv.placeholder="Novo passo";const add=el("button","Adicionar");add.onclick=()=>{if(nv.value.trim()){p.s.push({t:nv.value.trim()});salvar()}};
+ const del=el("button","Apagar projeto");del.onclick=()=>{if(armado!==p){armado=p;del.textContent="Toque de novo para apagar";return}L.splice(i,1);salvar()};
+ d.append(nv,add,del);return d}))}
+g("pc").onclick=()=>{const n=g("pn").value.trim();if(!n)return;L.unshift({n,s:passos(n).map(t=>({t}))});g("pn").value="";salvar()};
+mostrar()})();
 </script>
 </body></html>
